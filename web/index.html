@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Kot i truskawki</title>
+<meta name="claude:search" content="Gra 3D w przeglądarce: rudy kot z koszykiem na grzbiecie zbiera truskawki na latających wyspach połączonych mostami; co poziom przybywa nowa wyspa, a do domków można wchodzić. Zbiera je na bilet na wakacje, a gdy uzbiera dość, wybiera kierunek i leci samolotem: nad morze, w góry, nad rzekę, na tropikalną wyspę albo na narty. Poziomy są nieskończone: pierwszy bilet kosztuje 10 truskawek, a każdy następny o 10 więcej. Nie ma limitu czasu, jeże trzeba przeskakiwać. Truskawki zbiera się kliknięciem lub dotknięciem, gdy kot jest blisko. Sterowanie klawiaturą albo dotykiem. A cute 3D cat strawberry collecting arcade game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 0 32 34'%3E%3Cpath fill='%23d81e3a' d='M15 33C7 29 1 19 3 11c2-5 8-5 12-3 4-2 10-2 12 3 2 8-4 18-12 22z'/%3E%3Cpath fill='%232c7a3c' d='M15 1l2 5 7-1-4 5-5 2-5-2-4-5 7 1z'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#d81e3a;--dark:#4a1420;--cream:#fff6e6;--leaf:#2c7a3c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:500 17px/1.4 "Baloo 2",system-ui,sans-serif;color:var(--dark);background:linear-gradient(#58b7ea,#bfe6f5 55%,#ffe3d3);user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+:root{--t:max(14px,env(safe-area-inset-top));--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--b:max(20px,env(safe-area-inset-bottom))}
+#hud{position:fixed;top:var(--t);left:var(--l);right:var(--r);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.pill{display:flex;align-items:center;gap:8px;background:var(--cream);border-radius:22px;padding:4px 18px 4px 12px;font-weight:800;font-size:30px;line-height:1.3;font-variant-numeric:tabular-nums;box-shadow:0 4px 0 #4a142033}
+.pill svg{width:30px;height:34px}
+#tags{position:fixed;top:calc(var(--t) + 60px);left:var(--l);display:flex;gap:8px;font-weight:800;font-size:20px;pointer-events:none}
+#tags div{border-radius:14px;padding:2px 14px 0}#level{background:var(--cream)}#combo{color:#fff;background:var(--leaf)}
+#snd{position:fixed;right:var(--r);top:calc(var(--t) + 60px);width:48px;height:48px;border:0;border-radius:50%;background:var(--cream);color:var(--dark);cursor:pointer;display:grid;place-items:center}
+body.play #snd{top:var(--t)}#snd svg{width:24px}#snd.off .w{display:none}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:max(var(--t),5vh) 20px max(var(--b),4vh);pointer-events:none}
+h1{margin:0;font-weight:800;font-size:clamp(44px,9vw,92px);line-height:.95;color:#fff;-webkit-text-stroke:10px var(--red);paint-order:stroke fill;letter-spacing:-.01em;text-wrap:balance}
+.foot{display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:auto}
+.foot p{margin:0;max-width:46ch;background:var(--cream);border-radius:18px;padding:9px 20px;text-wrap:balance}
+.go{font:800 26px/1 "Baloo 2",system-ui,sans-serif;color:#fff;background:var(--red);border:0;border-radius:32px;padding:17px 44px 14px;box-shadow:0 6px 0 #8f0f25;cursor:pointer}
+.go.alt{background:var(--cream);color:var(--dark);box-shadow:0 6px 0 #4a142033;font-size:20px;padding:14px 28px 11px}.go.alt:hover{background:#fff}
+#back{position:fixed;top:var(--t);left:var(--l);font-size:18px;min-height:46px;padding:12px 22px 9px}
+.go:hover{background:#e62c48}.go:active{transform:translateY(4px);box-shadow:0 2px 0 #8f0f25}
+.go:disabled{background:#a98a8f;box-shadow:none;cursor:wait}
+button:focus-visible{outline:4px solid #ffd046;outline-offset:3px}
+.fly{position:fixed;font-weight:800;font-size:28px;color:#fff;-webkit-text-stroke:6px var(--red);paint-order:stroke fill;pointer-events:none;animation:fly .8s ease-out forwards}
+.fly.gold{-webkit-text-stroke-color:#c57a00;font-size:38px}.fly.bad{-webkit-text-stroke-color:#4a1420}
+#toast{text-wrap:balance;position:fixed;top:calc(var(--t) + 108px);left:50%;transform:translateX(-50%);width:max-content;max-width:88vw;text-align:center;font-weight:700;font-size:19px;color:#fff;background:var(--leaf);border-radius:18px;padding:7px 20px 5px;pointer-events:none;transition:opacity .5s;opacity:0}#toast.on{opacity:1}body.inside #toast{top:auto;bottom:calc(var(--b) + 135px)}
+@keyframes fly{from{transform:translate(-50%,-50%)}to{transform:translate(-50%,-190%);opacity:0}}
+#stick{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;background:#fff6e655;border:3px solid #fff6e6aa;pointer-events:none}
+#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--cream)}
+#jump{position:fixed;right:calc(var(--r) + 10px);bottom:calc(var(--b) + 14px);width:100px;height:100px;border-radius:50%;border:5px solid var(--red);background:var(--cream);box-shadow:0 5px 0 #8f0f25;padding:0;display:none;touch-action:none}
+#jump::before{content:"";position:absolute;left:28%;right:28%;bottom:9px;height:9px;border-radius:50%;background:#4a142033;animation:hopshade 1.1s infinite}
+#jump img{position:absolute;left:-7px;top:-16px;width:104px;height:104px;pointer-events:none;animation:hop 1.1s infinite}
+#jump:active{transform:translateY(4px);box-shadow:0 1px 0 #8f0f25}
+@keyframes hop{0%,100%{transform:translateY(9px) scale(1.05,.93);animation-timing-function:cubic-bezier(.2,.7,.4,1)}45%{transform:translateY(-9px) rotate(-5deg);animation-timing-function:cubic-bezier(.6,0,.8,.3)}}
+@keyframes hopshade{0%,100%{transform:none}45%{transform:scale(.6);opacity:.5}}
+@media(prefers-reduced-motion:reduce){#jump img,#jump::before{animation:none}}
+.pill small{font-size:18px;font-weight:700}
+#bar{width:min(340px,80vw);height:34px;border-radius:17px;background:var(--cream);position:relative;overflow:hidden;font-weight:800;line-height:36px}
+#bar i{position:absolute;inset:0 auto 0 0;background:#ffc02e}#bar span{position:relative}
+#fade{position:fixed;inset:0;background:var(--cream);opacity:0;transition:opacity .7s;pointer-events:none}#fade.on{opacity:1}#fade.quick{transition-duration:.22s}
+body.winter{background:linear-gradient(#8fc3ea,#dcebf7 60%,#fff)}
+body.inside{background:linear-gradient(#5a3b4a,#8a5a52)}
+#trips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:min(1000px,94vw)}
+#trips button{font:800 18px/1.15 "Baloo 2",system-ui,sans-serif;color:var(--dark);background:var(--cream);border:0;border-radius:18px;padding:6px 6px 8px;cursor:pointer;box-shadow:0 5px 0 #4a142033}
+#trips img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:13px;margin-bottom:6px;background:#bfe6f5}
+#trips button:hover{background:#fff}#trips button:active{transform:translateY(3px);box-shadow:0 2px 0 #4a142033}
+#menu.pick #bar{display:none}
+#retry{position:fixed;left:50%;bottom:calc(var(--b) + 24px);transform:translateX(-50%);white-space:nowrap;font-size:20px;padding:15px 28px 12px}
+@media(max-width:700px){h1{font-size:40px;max-width:calc(100vw - 140px)}#trips{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}#trips button{grid-column:span 2;font-size:15px}#trips button:nth-child(-n+2){grid-column:span 3}#retry{left:calc(50% - 50px)}}
+@media(max-height:480px){.screen.pick{right:0}#trips button{font-size:15px}.screen{right:48%;padding-right:0}h1{font-size:44px;-webkit-text-stroke-width:8px}.foot{gap:7px}.foot p{max-width:none;padding:4px 18px;font-size:16px}#bar{height:28px;line-height:30px}.go{font-size:21px;padding:13px 34px 10px}}
+@media(pointer:coarse){body.play #jump{display:block}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Plansza gry"></canvas>
+<div id="hud" hidden>
+  <div class="pill"><svg viewBox="0 0 30 34"><path fill="#d81e3a" d="M15 33C7 29 1 19 3 11c2-5 8-5 12-3 4-2 10-2 12 3 2 8-4 18-12 22z"/><path fill="#2c7a3c" d="M15 1l2 5 7-1-4 5-5 2-5-2-4-5 7 1z"/><g fill="#ffd877"><circle cx="9" cy="16" r="1.2"/><circle cx="15" cy="18" r="1.2"/><circle cx="21" cy="16" r="1.2"/><circle cx="12" cy="23" r="1.2"/><circle cx="18" cy="23" r="1.2"/></g></svg><span><span id="score">0</span><small> / <span id="price"></span></small></span></div>
+</div>
+<div id="tags" hidden><div id="level"></div><div id="combo" hidden></div></div>
+<button id="snd" aria-label="Dźwięk" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg></button>
+<div class="screen" id="menu">
+  <h1 id="title">Kot i truskawki</h1>
+  <div class="foot">
+    <p id="msg">Kot marzy o wakacjach. Podejdź do truskawki i kliknij ją, żeby wpadła do koszyka. Uważaj na jeże!<br><span id="keys"></span></p>
+    <div id="bar"><i></i><span></span></div>
+    <button class="go" id="go" disabled>Wczytuję…</button>
+    <div id="trips" hidden></div>
+    <button class="go alt" id="again" hidden>Zbieraj na kolejne</button>
+  </div>
+</div>
+<button class="go alt" id="back" hidden>Wracaj na wyspę</button>
+<button class="go" id="retry" hidden>Wyciągiem na górę</button>
+<div id="toast" role="status"></div>
+<div id="fade"></div>
+<div id="stick" hidden><i></i></div>
+<button id="jump" aria-label="Skok"><img alt="" draggable="false"></button>
+
+<script src="models.js"></script>
+<script src="travel.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// ---------- ustawienia rozgrywki ----------
+const STEP = 10; // bilet na poziomie n kosztuje n * STEP truskawek: 10, 20, 30…
+const hogCount = n => Math.min(HOGS, 1 + Math.floor(n / 2)), hogSpeed = n => Math.min(2.8, 1.3 + n * .06);
+const REACH = 3.6; // z jakiej odległości kot sięga po klikniętą truskawkę
+const SPEED = 6.2, JUMP = 7.2, GRAVITY = 19, BOUND = 18.3;
+const BERRIES = 22, COMBO_TIME = 2.6, HOGS = 8, HOG_LOSS = 3;
+
+const $ = id => document.getElementById(id);
+const touch = matchMedia('(pointer:coarse)').matches;
+$('keys').textContent = touch ? 'Przeciągaj palcem, żeby biegać. Skacz guzikiem z kotkiem.' : 'Biegaj strzałkami lub WASD, skacz spacją.';
+
+// ---------- scena ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, alpha: true });
+let ratio = Math.min(devicePixelRatio, touch ? 1.6 : 2);
+renderer.setPixelRatio(ratio);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, .1, 200);
+scene.add(new THREE.HemisphereLight('#e4f3ff', '#c3cf9a', 2.3));
+const sun = new THREE.DirectionalLight('#fff0d2', 2.6);
+sun.castShadow = true;
+sun.shadow.mapSize.setScalar(touch ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 60 });
+sun.shadow.normalBias = .04;
+scene.add(sun, sun.target);
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// ---------- modele z Blendera ----------
+const model = {};
+async function unpack(b64) {
+const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+const gltf = await new GLTFLoader().parseAsync(bytes.buffer, '');
+for (const o of [...gltf.scene.children]) {
+  o.traverse(m => { if (m.isMesh) { m.castShadow = !/^(Isl|Ground)/.test(o.name); m.receiveShadow = true; } });
+  model[o.name] = o;
+}
+}
+await unpack(window.MODELS_GLB);
+let into = scene; // grupa, do której trafiają stawiane modele
+const put = (name, x, z, s = 1, r = 0, y = 0) => {
+  const o = model[name].clone();
+  o.position.set(x, y, z); o.scale.setScalar(s); o.rotation.y = r;
+  into.add(o); return o;
+};
+
+let seed = 11; // stały układ wyspy
+const srnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+const solids = []; // okrągłe przeszkody {x,z,r}
+const isFree = (x, z, r) => solids.every(s => Math.hypot(x - s.x, z - s.z) > s.r + r);
+const onPath = (x, z) => Math.abs(x - 1.1 * Math.sin(-z * .55)) < 1.3 && z > -9 && z < 8;
+
+// ---------- archipelag: poziom n = n wysp na siatce sześciokątnej ----------
+const GRID = 40, WALK = .85; // odstęp środków wysp, pół szerokości przejścia przez most
+const houses = []; // {x, z, fx, fz: kierunek drzwi, r, room}
+const ROOMS = { House: 'RoomRed', HouseBlue: 'RoomBlue', HousePlum: 'RoomPlum' };
+const addHouse = (name, x, z, r, rot) => houses.push({ x, z, r, fx: Math.sin(rot), fz: Math.cos(rot), room: ROOMS[name], looted: 0 });
+const doorOf = h => [h.x + h.fx * (h.r + .45), h.z + h.fz * (h.r + .45)];
+const nearDoor = (x, z, r) => houses.some(h => { const [a, b] = doorOf(h); return Math.hypot(x - a, z - b) < r + 1.3; });
+const DIRS = [0, 1, 2, 3, 4, 5].map(k => [Math.cos(k * Math.PI / 3), Math.sin(k * Math.PI / 3)]);
+const nearGate = (x, z, r) => DIRS.some(([a, b]) => x * a + z * b > 13 && Math.abs(x * b - z * a) < r + 1.1);
+const isles = [{ x: 0, z: 0, R: BOUND, edge: 19.2, solids, group: new THREE.Group() }];
+scene.add(isles[0].group); into = isles[0].group;
+function addIsle() { // kolejne pole spirali: pierścień 1 ma 6 wysp, drugi 12…
+  const n = isles.length; let ring = 1, i = n - 1;
+  while (i >= ring * 6) { i -= ring * 6; ring++; }
+  const side = Math.floor(i / ring), step = i % ring, c = DIRS[side], d = DIRS[(side + 2) % 6];
+  const at = (rg, st) => [(c[0] * rg + d[0] * st) * GRID, (c[1] * rg + d[1] * st) * GRID];
+  const [x, z] = at(ring, step), [px, pz] = at(ring - 1, Math.min(step, ring - 1));
+  const from = isles.find(o => Math.hypot(o.x - px, o.z - pz) < 1);
+  isles.push({ x, z, R: 9.6, edge: 10, solids: [], group: null, from, n });
+}
+const THEMES = [['IsleMeadow', 'Tree', 'Pine', 'HouseBlue'], ['IsleAutumn', 'TreeAutumn', 'TreeAutumn', 'HousePlum'], ['IsleCherry', 'TreeCherry', 'Tree', 'House'], ['IsleSnow', 'PineSnow', 'PineSnow', 'HouseBlue']];
+function buildIsle(o) { // stawiana dopiero, gdy kot jest w pobliżu
+  let q = o.n * 7919 % 2147483647; const rr = () => (q = q * 16807 % 2147483647) / 2147483647; rr(); rr();
+  const [ground, tree, tree2, house] = THEMES[(o.n - 1) % THEMES.length];
+  scene.add(into = o.group = new THREE.Group());
+  put(ground, o.x, o.z);
+  const thing = (name, a, d, rad, s, rot) => {
+    const x = o.x + Math.cos(a) * d, z = o.z + Math.sin(a) * d;
+    put(name, x, z, s, rot ?? rr() * 6); if (rad) o.solids.push({ x, z, r: rad * s });
+    if (ROOMS[name]) addHouse(name, x, z, rad * s, rot);
+  };
+  const second = Math.floor(rr() * 3), north = [3, 4, 5]; // domki od północy, żeby nie zasłaniały kota
+  for (let k = 0; k < 6; k++) { // między sześcioma kierunkami mostów
+    const a = (k + .5) * Math.PI / 3, w = () => a + (rr() - .5) * .3;
+    if (k === 4 || k === north[second]) thing(k === 4 ? house : 'House', a, 6.3, 2.1, .82, Math.PI / 2 - a + Math.PI);
+    else if (k > 2) { thing(tree, w(), 8.3, .4, .9 + rr() * .4); thing(tree2, w(), 5.4, .4, .8 + rr() * .2); }
+    else { thing(rr() < .5 ? 'Bush' : 'Rock', w(), 6 + rr() * 2, .5, 1); if (rr() < .4) thing(tree, w(), 8.8, .4, .8); }
+  }
+  for (let i = 0; i < 16; i++) thing(['FlowerWhite', 'FlowerPink', 'FlowerBlue', 'Mushroom'][i % 4], rr() * 6.283, 2 + rr() * 7.4, 0, 1);
+  const dx = o.x - o.from.x, dz = o.z - o.from.z, len = GRID - o.from.edge - o.edge, parts = Math.round(len / 2);
+  for (let i = 0; i < parts; i++) {
+    const t = (o.from.edge + (i + .5) * len / parts) / GRID;
+    put('Bridge', o.from.x + dx * t, o.from.z + dz * t, 1, Math.atan2(dx, dz), .015).scale.z = len / parts / 2;
+  }
+  into = scene;
+}
+const nearIsles = d => isles.filter(o => Math.hypot(o.x - p.x, o.z - p.z) < d);
+function showIsles() {
+  for (const o of isles) {
+    const d = Math.hypot(o.x - p.x, o.z - p.z);
+    if (d < 85 && !o.group) buildIsle(o);
+    if (o.group) o.group.visible = d < 95;
+  }
+}
+const bridgeAt = (o, x, z) => { // rzut punktu na oś mostu wyspy o
+  const dx = (o.x - o.from.x) / GRID, dz = (o.z - o.from.z) / GRID, ux = x - o.from.x, uz = z - o.from.z;
+  const t = Math.min(GRID, Math.max(0, ux * dx + uz * dz));
+  return [o.from.x + dx * t, o.from.z + dz * t];
+};
+function stayOn(o, r) { // kot trzyma się wysp i mostów
+  let best = null, bd = 1e9;
+  for (const s of nearIsles(70)) {
+    const cx = o.x - s.x, cz = o.z - s.z, d = Math.hypot(cx, cz), m = s.R - r;
+    if (d <= m) return;
+    if (d - m < bd) { bd = d - m; best = [s.x + cx / d * m, s.z + cz / d * m]; }
+    if (!s.from) continue;
+    const [bx, bz] = bridgeAt(s, o.x, o.z), e = Math.hypot(o.x - bx, o.z - bz);
+    if (e <= WALK) return;
+    if (e - WALK < bd) { bd = e - WALK; best = [bx + (o.x - bx) / e * WALK, bz + (o.z - bz) / e * WALK]; }
+  }
+  if (best) [o.x, o.z] = best;
+}
+
+const island = put('Island', 0, 0);
+island.traverse(m => m.castShadow = false);
+put('House', 0, -10); solids.push({ x: 0, z: -10, r: 2.1 }); addHouse('House', 0, -10, 2.1, 0);
+for (const [name, x, z, rot] of [['HouseBlue', 11, -6, -.55], ['HousePlum', -11.3, -6, .55]]) { put(name, x, z, .92, rot); solids.push({ x, z, r: 2 }); addHouse(name, x, z, 2, rot); }
+for (let i = 0; i < 34; i++) { // las na obrzeżu
+  const a = i / 34 * Math.PI * 2 + srnd() * .1, front = Math.sin(a) > .55;
+  const r = 18.6 + srnd() * 1.2;
+  if (nearGate(Math.cos(a) * r, Math.sin(a) * r, 1.2)) continue; // wolne wejście na most
+  if (front) { if (i % 2) put('Bush', Math.cos(a) * r, Math.sin(a) * r, 1.3, a); continue; }
+  put(srnd() > .45 ? 'Pine' : 'Tree', Math.cos(a) * r, Math.sin(a) * r, 1 + srnd() * .45, srnd() * 6);
+}
+function scatter(name, n, rad, size, gap = .8) {
+  for (let i = 0, t = 0; i < n && t < 500; t++) {
+    const a = srnd() * 6.283, d = 4 + srnd() * 12.5, x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (!isFree(x, z, rad + gap) || onPath(x, z) || runway(x, z) || nearGate(x, z, rad) || nearDoor(x, z, rad)) continue;
+    const s = size * (.85 + srnd() * .35);
+    put(name, x, z, s, srnd() * 6);
+    solids.push({ x, z, r: rad * s }); i++;
+  }
+}
+// samolot czeka na polanie; pas startowy zostaje pusty
+const HOME = { x: -6, z: 3, dir: Math.PI / 2 };
+into = scene;
+const plane = put('Plane', HOME.x, HOME.z, 1, HOME.dir), prop = plane.getObjectByName('Propeller');
+solids.push({ x: HOME.x, z: HOME.z, r: 1.7 }, { x: HOME.x - 1.6, z: HOME.z, r: .8 });
+const runway = (x, z) => x > -9 && x < 5 && Math.abs(z - HOME.z) < 2.8;
+const SEA = -.12, SWIM_R = 24; // poziom morza i jak daleko kot może odpłynąć
+const SHORE = [[0, .5], [3, .48], [5, .38], [6.8, .2], [8, .02], [9.2, -.2], [10.8, -.62]]; // profil piasku jak w Blenderze, dalej głębia
+function shore(x, z) { // wysokość, na której stoi (albo unosi się) kot
+  if (Math.abs(x) < .96 && z > -1.2 && z < .9) return .54; // ręcznik
+  const a = Math.atan2(-z, x), d = Math.hypot(x, z) / (1 + .05 * Math.sin(a * 3) + .03 * Math.sin(a * 7));
+  for (let i = 1; i < SHORE.length; i++) {
+    const [r0, h0] = SHORE[i - 1], [r1, h1] = SHORE[i];
+    if (d < r1) return h0 + (h1 - h0) * (d - r0) / (r1 - r0);
+  }
+  return -.62;
+}
+const BEACH = 5000; const beach = put('Beach', BEACH, 0); // miejsca wakacyjne stoją daleko poza kadrem; widać zawsze jedno
+into = isles[0].group;
+scatter('Tree', 5, .4, 1, 1.6); scatter('Pine', 3, .4, 1, 1.6);
+scatter('Rock', 6, .6, 1); scatter('Bush', 12, .45, 1.15);
+for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
+  const x = s * (3.1 + i * 1.62); put('Fence', x, -8.3);
+  solids.push({ x: x - .4, z: -8.3, r: .42 }, { x: x + .4, z: -8.3, r: .42 });
+}
+function instanced(name, n, size, avoidPath = true) { // gęste drobiazgi jednym rysowaniem
+  model[name].updateMatrixWorld(true);
+  const spots = [], m = new THREE.Object3D();
+  for (let t = 0; spots.length < n && t < n * 6; t++) {
+    const a = srnd() * 6.283, d = Math.sqrt(srnd()) * 19.8, x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (avoidPath && onPath(x, z) || !isFree(x, z, .1)) continue;
+    m.position.set(x, 0, z); m.rotation.y = srnd() * 6; m.scale.setScalar(size * (.7 + srnd() * .6)); m.updateMatrix();
+    spots.push(m.matrix.clone());
+  }
+  model[name].traverse(o => {
+    if (!o.isMesh) return;
+    const im = new THREE.InstancedMesh(o.geometry, o.material, spots.length);
+    spots.forEach((s, i) => im.setMatrixAt(i, s));
+    im.receiveShadow = true; im.frustumCulled = false; into.add(im);
+  });
+}
+instanced('Grass', touch ? 500 : 900, 1.1);
+instanced('FlowerWhite', 70, 1); instanced('FlowerPink', 60, 1); instanced('FlowerBlue', 45, 1); instanced('Mushroom', 22, .9);
+into = scene;
+const ROOM_X = -5000; // wnętrze domku, też daleko poza kadrem
+const rooms = Object.fromEntries(Object.values(ROOMS).map(n => [n, put(n, ROOM_X, 0)]));
+put('RoomStuff', ROOM_X, 0);
+const flame = put('Flame', ROOM_X, 0);
+const mattress = put('BedSoft', ROOM_X, 0), pillow = put('Pillow', ROOM_X - 3.4, -2.8, 1, 0, .62);
+const bedPos = mattress.geometry.attributes.position, bedRest = bedPos.array.slice();
+const bed = { d: 0, v: 0, x: 0, z: 0, still: true }; // d: ugięcie materaca w metrach
+function bendBed(dt) { // sprężysty materac: dołek pod kotem i dogasające bujanie
+  if (!p.load) {
+    const rest = state === 'home' && p.soft && p.y <= p.floor + .001 ? .035 : 0; // stojący kot lekko go wgniata
+    for (let i = 0; i < 4; i++) { bed.v += ((rest - bed.d) * 520 - bed.v * 7) * dt / 4; bed.d += bed.v * dt / 4; }
+  }
+  if (p.soft) { bed.x = p.x - ROOM_X; bed.z = p.z; }
+  if (Math.abs(bed.d) < .0015 && Math.abs(bed.v) < .02) { if (bed.still) return; bed.still = true; bed.d = bed.v = 0; } else bed.still = false;
+  const a = bedPos.array;
+  for (let i = 0; i < a.length; i += 3) {
+    const dx = bedRest[i] - bed.x, dz = bedRest[i + 2] - bed.z, soft = (bedRest[i + 1] - .34) / .28;
+    a[i + 1] = bedRest[i + 1] - bed.d * soft * (.12 + .88 * Math.exp(-(dx * dx + dz * dz) / .5));
+  }
+  bedPos.needsUpdate = true; mattress.geometry.computeVertexNormals();
+}
+flame.traverse(m => { if (m.isMesh) { m.castShadow = false; m.material = new THREE.MeshBasicMaterial({ vertexColors: true }); } });
+// meble: x od–do, z od–do, wysokość, na którą można wskoczyć
+const FURNITURE = [
+  [-4.3, -2.5, -3.3, -.3, .62], [-4.35, -2.45, -3.4, -3.2, 1.2], // łóżko
+  [-1, 1, -3.5, -2.7, 3], // kominek
+  [2, 4.3, -3.1, -2.2, .55], [2, 4.3, -3.45, -3.05, 1.18], // sofa
+  [1.75, 3.25, -.75, .75, .87], [.98, 1.52, .08, .62, .5], [3.38, 3.92, -.72, -.18, .5], // stół i taborety
+  [-4.45, -3.8, .6, 2.2, 2.2], // regał
+  [3.5, 4.3, 1.4, 2.2, 1.15], // drapak
+];
+function walkRoom(o, r) { // zwraca wysokość podłoża pod kotem
+  let floor = 0, x = o.x - ROOM_X, z = o.z;
+  x = Math.max(-4.45 + r, Math.min(4.45 - r, x)); z = Math.max(-3.45 + r, Math.min(3.3, z));
+  for (const [x0, x1, z0, z1, h] of FURNITURE) {
+    const nx = Math.max(x0, Math.min(x1, x)), nz = Math.max(z0, Math.min(z1, z)), d = Math.hypot(x - nx, z - nz);
+    if (o.y + o.sink >= h - .1) { if (d < .14) floor = Math.max(floor, h); continue; }
+    if (d >= r) continue;
+    if (d > .001) { x = nx + (x - nx) / d * r; z = nz + (z - nz) / d * r; }
+    else { // środek kota w meblu: najkrótsza droga na zewnątrz
+      const w = [x - x0, x1 - x, z - z0, z1 - z], k = w.indexOf(Math.min(...w));
+      if (k === 0) x = x0 - r; else if (k === 1) x = x1 + r; else if (k === 2) z = z0 - r; else z = z1 + r;
+    }
+  }
+  o.soft = floor === FURNITURE[0][4]; // łóżko
+  o.x = x + ROOM_X; o.z = z; return floor;
+}
+const clouds = Array.from({ length: 16 }, (_, i) => {
+  // część płynie pod wyspami, część wysoko nad nimi
+  const c = put('Cloud', srnd() * 140 - 70, srnd() * 140 - 70, 1.6 + srnd() * 1.8, 0, i % 3 ? -17 + srnd() * 6 : 15 + srnd() * 6);
+  c.traverse(m => m.castShadow = m.receiveShadow = false); return c;
+});
+
+// ---------- kot ----------
+const cat = model.Cat; scene.add(cat);
+const part = n => cat.getObjectByName(n);
+const body = part('CatBody'), head = part('CatHead'), basket = part('CatBasket');
+const legs = ['CatLegFL', 'CatLegBR', 'CatLegFR', 'CatLegBL'].map(part);
+const tail = Array.from({ length: 6 }, (_, i) => part('CatTail' + i));
+const rest = body.position.y;
+const shades = model.Shades; shades.position.set(0, 0, 0); shades.visible = false; head.add(shades);
+const ring = model.SwimRing; ring.position.set(0, 0, 0); ring.visible = false; body.add(ring);
+const loot = []; // truskawki widoczne w koszyku
+for (let i = 0; i < 12; i++) {
+  const b = model.Berry.clone(), a = i * 2.4, top = i > 7;
+  const r = top ? .08 : .05 + .11 * Math.sqrt(i / 7);
+  b.position.set(Math.cos(a) * r, (top ? .24 : .1) + (i % 3) * .015, Math.sin(a) * r);
+  b.rotation.set(rnd(-.7, .7), a, rnd(-.7, .7)); b.scale.setScalar(.48); b.visible = false;
+  basket.add(b); loot.push(b);
+}
+const p = { x: 0, z: 1, y: 0, vx: 0, vz: 0, vy: 0, dir: 0, phase: 0, hurt: 0, squash: 0, floor: 0, swim: 0, soft: false, load: 0, loadT: 0, sink: 0, hops: 0, flip: 0, water: -1000, pitch: 0 };
+
+// ---------- truskawki i jeże ----------
+const berries = [];
+const inIsle = (o, x, z, r) => o.solids.every(s => Math.hypot(x - s.x, z - s.z) > s.r + r);
+const nearest = () => isles.reduce((a, b) => Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? b : a);
+function freeSpot(o, r, far = 3) {
+  for (let t = 0; t < 200; t++) {
+    const a = rnd(0, 6.283), d = Math.sqrt(Math.random()) * (o.R - 1.2), x = o.x + Math.cos(a) * d, z = o.z + Math.sin(a) * d;
+    if (inIsle(o, x, z, r) && Math.hypot(x - p.x, z - p.z) > far && berries.every(b => Math.hypot(x - b.x, z - b.z) > 1.4)) return [x, z];
+  }
+  return [o.x, o.z];
+}
+const pickIsle = () => { const c = nearIsles(62).filter(o => o.group); return Math.random() < .5 || !c.length ? nearest() : c[Math.floor(Math.random() * c.length)]; };
+function addBerry(isle = pickIsle()) {
+  const [x, z] = freeSpot(isle, .45), gold = Math.random() < (isle.from ? .25 : .13), high = Math.random() < .2; // na małych wyspach więcej złotych
+  const o = put(gold ? 'GoldBerry' : 'Berry', x, z, .01);
+  berries.push({ o, x, z, gold, h: high ? 1.75 : .3, t: rnd(0, 6), age: 0 });
+}
+const hogs = Array.from({ length: HOGS }, (_, i) => {
+  const o = put('Hog', 0, 0, 1.25, 0), a = i / HOGS * 6.283 + .8;
+  const h = { o, home(isle) { this.isle = isle; [this.x, this.z] = freeSpot(isle, .6, 6); }, x: Math.cos(a) * 9, z: Math.sin(a) * 9, dir: a, want: a, turn: 0, phase: i, legs: [], isle: isles[0] };
+  o.traverse(m => { if (m.name.startsWith('HogLeg')) h.legs.push(m); });
+  return h;
+});
+
+// ---------- efekty ----------
+const bits = [], bitGeo = new THREE.IcosahedronGeometry(.09, 1);
+const bitMat = Object.fromEntries(['#e3223a', '#ffd046', '#5cb04a', '#e6d3a5', '#e9fbff'].map(c => [c, new THREE.MeshStandardMaterial({ color: c })]));
+function burst(x, y, z, colors, n = 10, force = 3) {
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(bitGeo, bitMat[colors[i % colors.length]]), a = rnd(0, 6.283);
+    m.position.set(x, y, z); scene.add(m);
+    bits.push({ m, v: new THREE.Vector3(Math.cos(a) * force * rnd(.4, 1), force * rnd(.7, 1.5), Math.sin(a) * force * rnd(.4, 1)), life: .7 });
+  }
+}
+const tmp = new THREE.Vector3();
+function fly(text, x, y, z, cls = '') {
+  tmp.set(x, y, z).project(camera);
+  const d = document.createElement('div');
+  d.className = 'fly ' + cls; d.textContent = text;
+  d.style.left = (tmp.x + 1) / 2 * innerWidth + 'px'; d.style.top = (1 - tmp.y) / 2 * innerHeight + 'px';
+  document.body.append(d); setTimeout(() => d.remove(), 800);
+}
+const waves = [], waveGeo = new THREE.RingGeometry(.86, 1, 40).rotateX(-Math.PI / 2);
+function wave(x, z, size = 1.6, y = p.water) { // kółko rozchodzące się po wodzie
+  const m = new THREE.Mesh(waveGeo, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false }));
+  m.position.set(x, y + .015, z); scene.add(m); waves.push({ m, size, t: 0 });
+}
+let ac, muted = false;
+function tone(f, f2, len, type = 'triangle', vol = .16, delay = 0) {
+  if (!ac || muted) return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + len);
+  g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
+}
+function splash(vol = .25) {
+  if (!ac || muted) return;
+  const n = ac.sampleRate * .45, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const src = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain();
+  lp.type = 'lowpass'; lp.frequency.value = 1500; g.gain.value = vol; src.buffer = buf;
+  src.connect(lp).connect(g).connect(ac.destination); src.start();
+}
+const sfx = {
+  pick: n => tone(520 * 1.06 ** Math.min(n, 14), 900 * 1.06 ** Math.min(n, 14), .14),
+  gold: () => [660, 880, 1320].forEach((f, i) => tone(f, f * 1.01, .2, 'triangle', .16, i * .08)),
+  jump: () => tone(260, 520, .16, 'sine'),
+  hurt: () => { tone(620, 900, .12, 'sawtooth', .07); tone(900, 330, .3, 'sawtooth', .07, .12); },
+  end: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .28, 'triangle', .15, i * .13)),
+};
+$('snd').onclick = e => { muted = !muted; e.currentTarget.classList.toggle('off', muted); e.currentTarget.blur(); };
+
+// ---------- sterowanie ----------
+const keys = new Set();
+const roaming = () => state === 'play' || state === 'swim' || state === 'home';
+const MOVE = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
+let jumpAt = -1, jumpHeld = false;
+const wantsJump = ms => jumpHeld || performance.now() - jumpAt < ms;
+addEventListener('keydown', e => {
+  if (!roaming()) return;
+  if (MOVE[e.code]) { keys.add(e.code); e.preventDefault(); }
+  if (e.code === 'Space') { if (!e.repeat) { jumpAt = performance.now(); jumpHeld = true; } e.preventDefault(); }
+});
+addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'Space') jumpHeld = false; });
+addEventListener('blur', () => { keys.clear(); jumpHeld = false; });
+const stick = { id: null, x: 0, y: 0, dx: 0, dy: 0 };
+const spot = new THREE.Vector3();
+const inReach = b => Math.hypot(b.x - p.x, b.z - p.z) < REACH;
+function berryAt(x, y, coarse) { // truskawka pod palcem lub kursorem; te w zasięgu mają pierwszeństwo
+  const list = state === 'play' ? berries : state === 'home' ? treats : [];
+  let best = null, bd = 1e9;
+  for (const b of list) {
+    if (Math.hypot(b.x - p.x, b.z - p.z) > 25) continue;
+    spot.copy(b.o.position); spot.y += .3; spot.project(camera);
+    if (spot.z > 1) continue;
+    const near = b.o.position.distanceTo(camera.position), size = innerHeight / near * .55; // promień na ekranie
+    const d = Math.hypot((spot.x + 1) / 2 * innerWidth - x, (1 - spot.y) / 2 * innerHeight - y);
+    if (d > Math.max(size, coarse ? 40 : 26)) continue;
+    const score = d + (inReach(b) ? 0 : 1000);
+    if (score < bd) { bd = score; best = b; }
+  }
+  return best;
+}
+function pluck(b) {
+  const list = state === 'home' ? treats : berries;
+  list.splice(list.indexOf(b), 1); take(b);
+  if (list === berries) addBerry();
+}
+let farTap = null; // stuknięcie w zbyt odległą truskawkę
+$('c').addEventListener('pointerdown', e => {
+  if (!roaming() || e.button) return;
+  const b = berryAt(e.clientX, e.clientY, e.pointerType !== 'mouse');
+  if (b && inReach(b)) return pluck(b);
+  farTap = b ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null;
+  if (stick.id !== null) return;
+  Object.assign(stick, { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 });
+  $('stick').style.left = e.clientX + 'px'; $('stick').style.top = e.clientY + 'px';
+  $('stick').firstElementChild.style.transform = ''; $('stick').hidden = false;
+});
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') { const b = roaming() && berryAt(e.clientX, e.clientY); $('c').style.cursor = b && inReach(b) ? 'pointer' : ''; }
+  if (e.pointerId !== stick.id) return;
+  const dx = e.clientX - stick.x, dy = e.clientY - stick.y, l = Math.max(48, Math.hypot(dx, dy));
+  stick.dx = dx / l; stick.dy = dy / l;
+  $('stick').firstElementChild.style.transform = `translate(${stick.dx * 48}px,${stick.dy * 48}px)`;
+});
+const letGo = e => {
+  if (farTap?.id === e.pointerId) {
+    if (performance.now() - farTap.t < 300 && Math.hypot(e.clientX - farTap.x, e.clientY - farTap.y) < 12) toast('Podejdź bliżej, kot nie sięga!');
+    farTap = null;
+  }
+  if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; $('stick').hidden = true; }
+};
+addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
+$('jump').addEventListener('pointerdown', e => { e.preventDefault(); jumpAt = performance.now(); jumpHeld = true; });
+for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('jump').addEventListener(t, () => jumpHeld = false);
+
+// ---------- przebieg gry ----------
+// ---------- miejsca wakacyjne ----------
+const places = { morze: {
+  name: 'Nad morze', title: 'Wakacje nad morzem!', go: 'Do wody!', wear: ['Shades'], group: beach, ready: true, solids: [[2.6, -1.4, .25], [3.6, -2.2, .25], [-4.6, -2.6, .25], [-1.7, -.7, .1], [-1.65, .35, .42], [1.75, .9, .32], [1.12, .75, .12], [-5.2, -3.4, 1.5]], decks: [],
+  start: { x: 0, z: .1, dir: .15 }, plane: [-5.2, -3.4, .9], ground: shore, water: () => SEA, enter() {}, update() {},
+  bound(o) { const d = Math.hypot(o.x, o.z); if (d > SWIM_R) { o.x *= SWIM_R / d; o.z *= SWIM_R / d; } },
+} };
+let place = places.morze;
+const outfit = { Shades: shades }; // ubrania zakładane na wakacje
+const tag = text => { $('tags').hidden = false; $('combo').hidden = true; $('level').textContent = text; };
+const say = text => { toast(text); setTimeout(() => { if (state === 'swim' && place.done) $('retry').hidden = false; }, 1600); };
+const travelReady = new Promise((ok, fail) => { // reszta modeli doczytuje się w tle
+  const el = document.createElement('script'); el.src = 'travel-models.js'; el.onload = ok; el.onerror = fail; document.head.append(el);
+}).then(() => unpack(window.TRAVEL_GLB)).then(() => {
+  window.TRAVEL_GLB = null;
+  for (const n of ['HatHike', 'HatStraw', 'HatSki', 'Scarf', 'Lei', 'Skis']) {
+    const o = outfit[n] = model[n]; o.position.set(0, 0, 0); o.visible = false;
+    (n.startsWith('Hat') ? head : n === 'Skis' ? cat : body).add(o);
+  }
+  Object.assign(places, window.TRAVEL({ THREE, model, put, X: BEACH, p, rnd, burst, wave, toast, tone, sfx, fly, tag, say }));
+});
+travelReady.catch(() => {});
+function prepare(q) { // miejsce powstaje przy pierwszej wizycie
+  if (q.ready) return;
+  q.ready = true; into = q.group = new THREE.Group(); scene.add(into); q.build(); into = scene;
+}
+const showPlace = q => { for (const k in places) if (places[k].group) places[k].group.visible = places[k] === q; };
+const dress = q => { for (const n in outfit) outfit[n].visible = !!q?.wear.includes(n); };
+const TRIPS = [['morze', 'Nad morze'], ['gory', 'W góry'], ['rzeka', 'Nad rzekę'], ['tropiki', 'Tropikalna wyspa'], ['narty', 'Na narty']];
+for (const [key, name] of TRIPS) {
+  const b = document.createElement('button'), img = new Image(); img.alt = ''; img.src = `img/${key}.jpg`;
+  b.append(img, name); b.dataset.trip = key; b.onclick = () => { wakeAudio(); buyTicket(key); }; $('trips').append(b);
+}
+function choose(on) { // wybór kierunku zamiast zwykłego przycisku
+  $('trips').hidden = !on; $('go').hidden = on; $('menu').classList.toggle('pick', on);
+}
+const wakeAudio = () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); $('snd').hidden = false; };
+
+let state = 'menu', score = 0, combo = 0, comboT = 0, bank = 0, level = 1, trip = 0, planeV = 0;
+try { bank = Math.max(0, Math.floor(+localStorage.getItem('kot-truskawki-bank'))) || 0; level = Math.max(1, Math.floor(+localStorage.getItem('kot-truskawki-poziom')) || 1); } catch {}
+const price = () => level * STEP;
+const save = () => { try { localStorage.setItem('kot-truskawki-bank', bank + score); localStorage.setItem('kot-truskawki-poziom', level); } catch {} };
+function showBar() {
+  $('bar').firstElementChild.style.width = Math.min(100, bank / price() * 100) + '%';
+  $('bar').lastElementChild.textContent = `Poziom ${level}: ${bank} / ${price()}`;
+}
+const mult = () => combo >= 10 ? 3 : combo >= 5 ? 2 : 1;
+function showHud() {
+  $('score').textContent = bank + score; $('price').textContent = price(); $('level').textContent = `Poziom ${level}`;
+  $('combo').hidden = mult() < 2; $('combo').textContent = `Seria ×${mult()}`;
+  loot.forEach((b, i) => b.visible = i < Math.ceil((bank + score) / price() * loot.length));
+}
+let lastToast = 0, toastT;
+function toast(text) {
+  $('toast').textContent = text; $('toast').classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 5000);
+}
+function start() {
+  berries.splice(0).forEach(b => scene.remove(b.o));
+  Object.assign(p, { x: 0, z: 1, y: 0, vx: 0, vz: 0, vy: 0, dir: 0, hurt: 0, floor: 0, swim: 0, water: -1000, pitch: 0, flip: 0 });
+  $('again').hidden = $('back').hidden = $('retry').hidden = true; choose(false); dress(null); showPlace(null);
+  document.body.classList.remove('winter'); clouds.forEach(c => c.visible = true);
+  score = combo = 0; jumpAt = -1; keys.clear();
+  basket.visible = true;
+  plane.position.set(HOME.x, 0, HOME.z); plane.rotation.set(0, HOME.dir, 0);
+  while (isles.length < level) addIsle();
+  showIsles();
+  const around = nearIsles(62);
+  for (let i = 0; i < BERRIES; i++) addBerry(isles[0]);
+  for (const o of around.slice(1)) for (let i = 0; i < 6; i++) addBerry(o);
+  hogs.forEach((h, i) => { h.o.visible = i < hogCount(level); h.home(around[i % around.length]); });
+  if (level > 1 && lastToast !== level) {
+    lastToast = level;
+    const o = isles.at(-1), k = Math.round(Math.atan2(o.z, o.x) / (Math.PI / 3));
+    toast(`Nowa wyspa! Szukaj mostu ${['po prawej', 'na dole po prawej', 'na dole po lewej', 'po lewej', 'u góry po lewej', 'u góry po prawej'][(k + 6) % 6]}.`);
+  }
+  $('tags').hidden = false;
+  $('menu').hidden = true; $('hud').hidden = $('snd').hidden = false; document.body.classList.add('play');
+  state = 'play'; $('go').blur(); showHud();
+  if (Math.hypot(camera.position.x - p.x, camera.position.z - p.z) > 60) snapCamera();
+}
+function screen(title, msg, button) {
+  $('toast').classList.remove('on'); choose(false);
+  $('title').textContent = title; $('msg').textContent = msg; $('go').textContent = button; showBar();
+  $('hud').hidden = $('tags').hidden = true; $('menu').hidden = false; document.body.classList.remove('play');
+  $('go').disabled = true; // chwila przerwy, żeby nie kliknąć przypadkiem
+  setTimeout(() => { $('go').disabled = false; $('go').focus({ preventScroll: true }); }, 700);
+}
+function finish() {
+  if (state === 'home') clearRoom();
+  state = 'end'; sfx.end(); combo = 0;
+  stick.id = null; stick.dx = stick.dy = 0; $('stick').hidden = true; keys.clear();
+  Object.assign(p, { x: 0, z: 1, y: 0, vx: 0, vz: 0, vy: 0, dir: 0, hurt: 0 }); snapCamera(); // kot wraca na ścieżkę, z dala od drzew
+  bank += score; score = 0; save(); showHud();
+  screen('Masz na bilet!', 'Dokąd leci kot?', ''); choose(true);
+}
+function buyTicket(key) {
+  if (state === 'fly') return;
+  bank -= price(); level++; save(); showHud();
+  berries.splice(0).forEach(b => scene.remove(b.o));
+  $('menu').hidden = true; state = 'fly'; trip = 0; planeV = 0; p.hurt = 0; p.vx = p.vz = 0; place = null;
+  basket.visible = tail[0].visible = false; shades.visible = true;
+  tone(70, 190, 4.4, 'sawtooth', .05);
+  const land = () => { const q = places[key] || places.morze; prepare(q); place = q; }; // bez sieci zostaje plaża
+  if (key === 'morze') land(); else travelReady.then(land, land);
+}
+function arrive() {
+  tail[0].visible = true; state = 'beach'; settle();
+  const [x, z, rot] = place.plane;
+  plane.position.set(BEACH + x, place.ground(x, z) + .02, z); plane.rotation.set(0, rot, 0);
+  showPlace(place); dress(place); document.body.classList.toggle('winter', !!place.winter); clouds.forEach((c, i) => c.visible = i % 3 === 0 && !place.winter);
+  snapCamera(); $('fade').classList.remove('on'); sfx.end();
+  screen(place.title, `Poziom ${level - 1} ukończony! Następny bilet kosztuje ${price()} truskawek, a na niebie pojawiła się nowa wyspa.`, place.go);
+  $('again').textContent = `Poziom ${level}`;
+  $('again').hidden = false;
+}
+function settle() { // kot na punkcie startowym miejsca
+  const { x, z, dir } = place.start, y = place.ground(x, z);
+  Object.assign(p, { x: BEACH + x, z, y, floor: y, dir, vx: 0, vz: 0, vy: 0, swim: 0, water: place.water(x, z), pitch: 0, flip: 0, hurt: 0 });
+  place.enter?.();
+}
+function goSwim() {
+  state = 'swim'; keys.clear(); jumpAt = -1;
+  $('menu').hidden = true; $('back').hidden = false; document.body.classList.add('play'); $('go').blur();
+  if (place.ski) { p.dir = Math.PI; }
+  if (place.tip) toast(place.tip);
+}
+$('again').onclick = $('back').onclick = start;
+$('retry').onclick = () => { $('retry').hidden = true; $('retry').blur(); settle(); snapCamera(); goSwim(); };
+$('go').onclick = () => {
+  wakeAudio();
+  if (state === 'beach') return goSwim();
+  start();
+};
+if (bank >= price()) { $('msg').textContent = 'Masz już dość truskawek na bilet. Dokąd leci kot?'; choose(true); }
+showPlace(null);
+hogs.forEach((h, i) => h.o.visible = i < hogCount(level));
+while (isles.length < level) addIsle();
+showBar();
+function flight(dt) { // start samolotu z kotem w kabinie
+  trip += dt; planeV += dt * 3.4;
+  plane.position.x += planeV * dt; plane.position.y += Math.max(0, trip - .7) * 1.5 * dt;
+  plane.rotation.set(0, HOME.dir, 0); plane.rotateX(-Math.min(.28, Math.max(0, trip - .6) * .3)); plane.rotateZ(Math.sin(trip * 2.2) * .06);
+  cat.position.set(0, 1.0, -.02).applyQuaternion(plane.quaternion).add(plane.position); cat.quaternion.copy(plane.quaternion);
+  p.x = plane.position.x; p.z = plane.position.z; p.y = plane.position.y;
+  if (trip > 3.9) $('fade').classList.add('on');
+  if (trip > 4.8 && place) arrive(); // czeka, jeśli modele jeszcze się wczytują
+}
+
+
+
+const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+const angle = (a, b, k, dt) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * (1 - Math.exp(-k * dt));
+function push(o, r, home) { // wypchnij z przeszkód i zatrzymaj na brzegu (jeże: na swojej wyspie)
+  let hit = false;
+  for (const s of home ? home.solids : nearIsles(30).flatMap(i => i.solids)) {
+    const dx = o.x - s.x, dz = o.z - s.z, d = Math.hypot(dx, dz) || .001, m = s.r + r;
+    if (d < m) { o.x = s.x + dx / d * m; o.z = s.z + dz / d * m; hit = true; }
+  }
+  if (!home) { stayOn(o, r); return hit; }
+  const cx = o.x - home.x, cz = o.z - home.z, d = Math.hypot(cx, cz), m = home.R - r;
+  if (d > m) { o.x = home.x + cx / d * m; o.z = home.z + cz / d * m; hit = true; }
+  return hit;
+}
+
+const loose = [], ringMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .9, depthWrite: false });
+function glow(b, on, y, now) { // obwódka pod truskawką w zasięgu łapki
+  on &&= inReach(b);
+  if (!b.ring) { if (!on) return; b.ring = new THREE.Mesh(waveGeo, ringMat); b.o.add(b.ring); }
+  b.ring.visible = on; if (!on) return;
+  b.ring.position.y = (y - b.o.position.y) / b.o.scale.y;
+  b.ring.scale.setScalar(.42 + Math.sin(now * 6) * .04);
+}
+function take(b) {
+  combo++; comboT = COMBO_TIME;
+  const pts = (b.gold ? 5 : 1) * mult(); score += pts;
+  burst(b.x, b.h + .4, b.z, b.gold ? ['#ffd046'] : ['#e3223a', '#5cb04a'], b.gold ? 18 : 10);
+  fly('+' + pts, b.x, b.h + 1.2, b.z, b.gold ? 'gold' : '');
+  b.gold ? sfx.gold() : sfx.pick(combo);
+  if (b.ring) b.ring.visible = false;
+  loose.push({ o: b.o, x: b.x, y: b.o.position.y, z: b.z, t: 0 });
+  showHud(); save();
+}
+
+// ---------- wchodzenie do domków ----------
+let house = null, treats = [], doorHint = false, exitHint = false;
+function passDoor(then) { // krótkie ściemnienie przy przechodzeniu przez drzwi
+  state = 'door'; $('fade').classList.add('quick', 'on'); tone(330, 440, .1, 'sine', .1); tone(440, 660, .12, 'sine', .1, .1);
+  setTimeout(() => { then(); showIsles(); snapCamera(); $('fade').classList.remove('on'); setTimeout(() => $('fade').classList.remove('quick'), 250); }, 240);
+}
+function enterHouse(h) {
+  passDoor(() => {
+    house = h; state = 'home'; document.body.classList.add('inside');
+    for (const n in rooms) rooms[n].visible = n === h.room;
+    clouds.forEach(c => c.visible = false);
+    Object.assign(p, { x: ROOM_X, z: 2.1, y: 0, vx: 0, vz: 0, vy: 0, dir: Math.PI, floor: 0 });
+    if (h.looted !== level) { // w każdym domku raz na poziom czekają trzy truskawki
+      h.looted = level;
+      treats = [['GoldBerry', 2.4, 0, .95], ['Berry', -3.4, -1.2, .75], ['Berry', 3.9, 1.8, 1.25]].map(([n, x, z, y]) =>
+        ({ o: put(n, ROOM_X + x, z, 1.1, 0, y), x: ROOM_X + x, z, h: y, gold: n === 'GoldBerry', t: x }));
+    }
+    if (!exitHint) { exitHint = true; toast('Poskacz po łóżku! Wyjście jest przez wycieraczkę.'); }
+  });
+}
+function clearRoom() {
+  treats.splice(0).forEach(b => scene.remove(b.o));
+  document.body.classList.remove('inside'); clouds.forEach(c => c.visible = true); p.floor = p.load = p.sink = p.flip = p.hops = 0; p.soft = false;
+}
+function leaveHouse() {
+  passDoor(() => {
+    clearRoom(); state = 'play';
+    const [x, z] = doorOf(house);
+    Object.assign(p, { x: x + house.fx * .5, z: z + house.fz * .5, y: 0, vx: 0, vz: 0, vy: 0, dir: Math.atan2(house.fx, house.fz) });
+  });
+}
+function doors(mx, mz) {
+  if (state === 'home') {
+    if (p.z > 2.75 && Math.abs(p.x - ROOM_X) < 1.1 && mz > .3 && p.y < .1) leaveHouse();
+    return;
+  }
+  for (const h of houses) {
+    if (Math.hypot(h.x - p.x, h.z - p.z) > h.r + 3) continue;
+    const [x, z] = doorOf(h), d = Math.hypot(x - p.x, z - p.z);
+    if (d < 1.9 && !doorHint) { doorHint = true; toast('Wejdź prosto w drzwi, żeby zajrzeć do domku.'); }
+    if (d < .65 && p.y < .1 && -(mx * h.fx + mz * h.fz) > .4) return enterHouse(h);
+  }
+}
+
+function walkPlace(dt, grounded) { // chodzenie po terenie miejsca wakacyjnego
+  const o = { x: p.x - BEACH, z: p.z }, r = .42;
+  if (place.drift && p.swim > .3) place.drift(o, p.swim, dt); // prąd rzeki
+  for (const [sx, sz, sr] of place.solids) {
+    const dx = o.x - sx, dz = o.z - sz, d = Math.hypot(dx, dz) || .001, m = sr + r;
+    if (d < m) { o.x = sx + dx / d * m; o.z = sz + dz / d * m; }
+  }
+  let deck = -1000;
+  for (const [x0, x1, z0, z1, h] of place.decks) { // pomost i kamienie: stoi się na nich, z dołu są ścianą
+    const nx = Math.max(x0, Math.min(x1, o.x)), nz = Math.max(z0, Math.min(z1, o.z)), d = Math.hypot(o.x - nx, o.z - nz);
+    if (p.y >= h - .3) { if (d < .12) deck = Math.max(deck, h); }
+    else if (d < r) {
+      if (d > .001) { o.x = nx + (o.x - nx) / d * r; o.z = nz + (o.z - nz) / d * r; }
+      else if (o.x - x0 < x1 - o.x) o.x = x0 - r; else o.x = x1 + r;
+    }
+  }
+  place.bound(o);
+  const level = (x, z) => Math.max(place.ground(x, z), place.water(x, z) - .5);
+  const lx = lastPos.x, lz = lastPos.z, step = Math.hypot(o.x - lx, o.z - lz), rise = level(o.x, o.z) - level(lx, lz);
+  if (step < 2 && step > .0001 && rise > step * 1.75) { // za stromo: spróbuj zsunąć się wzdłuż ściany
+    if (level(o.x, lz) - level(lx, lz) <= Math.abs(o.x - lx) * 1.75) o.z = lz; else if (level(lx, o.z) - level(lx, lz) <= Math.abs(o.z - lz) * 1.75) o.x = lx; else { o.x = lx; o.z = lz; }
+  }
+  lastPos.x = o.x; lastPos.z = o.z; p.x = BEACH + o.x; p.z = o.z;
+  p.water = place.water(o.x, o.z); p.floor = Math.max(level(o.x, o.z), deck);
+  if (grounded && p.vy <= 0 && p.y - p.floor < .3) p.y = p.floor; // trzymaj się zbocza, ale z pomostu spadaj
+  const a = .45, sx = Math.sin(p.dir) * a, sz = Math.cos(p.dir) * a;
+  p.pitch = damp(p.pitch, deck > -99 || p.swim > .2 ? 0 : Math.atan2(place.ground(o.x + sx, o.z + sz) - place.ground(o.x - sx, o.z - sz), 2 * a), 9, dt);
+}
+const lastPos = { x: 0, z: 0 };
+let waveT = 0;
+function plop(k) {
+  splash(.3 * k); wave(p.x, p.z, 2.6 * k + .6); burst(p.x, p.water + .1, p.z, ['#e9fbff'], Math.round(20 * k), 3.4 * k);
+}
+
+function update(dt, now) {
+  showIsles();
+  let mx = 0, mz = 0;
+  if (roaming()) {
+    for (const k of keys) { mx += MOVE[k][0]; mz += MOVE[k][1]; }
+    mx += stick.dx; mz += stick.dy;
+    const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
+  }
+  if (state === 'play' || state === 'home') {
+    if (combo && (comboT -= dt) <= 0) { combo = 0; showHud(); }
+    if (bank + score >= price()) return finish();
+    doors(mx, mz);
+  }
+  prop.rotation.z += dt * (state === 'fly' ? 32 : .6);
+  if (state === 'fly') flight(dt);
+  else if (state === 'swim' && place.ski) {
+    place.ride(dt, mx, mz, () => { const j = performance.now() - jumpAt < 140; if (j) jumpAt = -1; return j; });
+    p.pitch = damp(p.pitch, p.y > p.floor + .05 ? p.vy * -.0 + .1 : -(place.ground(p.x - BEACH, p.z + .6) - place.ground(p.x - BEACH, p.z - .6)) / 1.2, 9, dt);
+    p.dir = angle(p.dir, place.done && p.vz > -.6 ? Math.PI : Math.atan2(p.vx, Math.min(p.vz, -3)), 10, dt);
+  } else if (state !== 'beach') {
+  // ruch
+  p.vx = damp(p.vx, mx * SPEED * (1 - .4 * p.swim), 11 - 7 * p.swim, dt); p.vz = damp(p.vz, mz * SPEED * (1 - .4 * p.swim), 11 - 7 * p.swim, dt);
+  p.x += p.vx * dt; p.z += p.vz * dt; 
+  const grounded = p.y <= p.floor + .001;
+  if (state === 'swim') {
+    walkPlace(dt, grounded);
+  } else if (state === 'home') p.floor = walkRoom(p, .4);
+  else push(p, .42);
+  const onBed = state === 'home' && p.soft;
+  if (p.load && !onBed) p.load = p.sink = 0;
+  if (onBed && grounded && !p.load && performance.now() - jumpAt < 140) { p.load = 6; p.loadT = .25; jumpAt = performance.now(); } // odbicie z miejsca
+  if (!onBed && grounded) p.hops = 0;
+  if (p.load) { // łapki w materacu: ugięcie, a potem wystrzał w górę
+    p.loadT += dt / .28;
+    p.sink = Math.min(.4, .1 + p.load * .031) * Math.sin(Math.PI * Math.min(1, p.loadT));
+    p.y = p.floor - p.sink; bed.d = p.sink; bed.v = 0; p.squash = Math.min(1, p.sink * 3);
+    if (p.loadT >= 1) {
+      const push = wantsJump(420), up = push ? Math.min(9.8, Math.max(8.2, p.load * 1.13)) : p.load * .74;
+      p.load = p.sink = 0; p.y = p.floor; bed.v = -3.4; jumpAt = -1;
+      p.hops = push ? p.hops + 1 : 0;
+      if (up > 2) { p.y += .01; p.vy = up; p.flip = push && p.hops % 3 === 0 ? 1 : 0; p.flipTime = 2 * up / GRAVITY; tone(130 + up * 12, 300 + up * 32, .24, 'sine', .2); }
+    }
+  } else {
+  if (grounded && performance.now() - jumpAt < 140) { p.vy = JUMP; jumpAt = -1; sfx.jump(); burst(p.x, Math.max(p.y, p.water) + .1, p.z, [p.swim > .2 ? '#e9fbff' : '#e6d3a5'], 5, 1.5); }
+  p.vy -= GRAVITY * dt; p.y += p.vy * dt;
+  if (p.y <= p.floor) {
+    if (!grounded) { p.squash = 1; if (p.floor < p.water - .1) plop(1); }
+    if (onBed && !grounded && p.vy < -2.4) { p.load = -p.vy; p.loadT = 0; tone(150, 90, .12, 'sine', .14); }
+    p.y = p.floor; p.vy = 0; p.flip = 0;
+  }
+  }
+  bendBed(dt);
+  const was = p.swim; // 0 = suchy, 1 = pływa
+  p.swim = state === 'swim' ? Math.min(1, Math.max(0, (p.water - p.y) / .5)) : 0;
+  if (was < .45 && p.swim >= .45 && grounded) plop(.6);
+  if (p.swim > .1 && (waveT -= dt * (1 + 2.5 * Math.hypot(p.vx, p.vz) / SPEED)) < 0) { waveT = .8; wave(p.x, p.z); }
+  }
+  if (state === 'swim' || state === 'beach') place.update(dt, now, state === 'swim');
+  p.hurt = Math.max(0, p.hurt - dt); p.squash = damp(p.squash, 0, 9, dt);
+
+  // animacja kota
+  const sp = state === 'swim' && place.ski ? 0 : Math.hypot(p.vx, p.vz) / SPEED, air = p.y > p.floor + .02 && state !== 'fly' && state !== 'beach';
+  const skiing = state === 'swim' && place.ski;
+  if (Math.hypot(mx, mz) > .1 && !skiing) p.dir = angle(p.dir, Math.atan2(mx, mz), 13, dt);
+  if (state === 'end') p.dir = angle(p.dir, 0, 6, dt);
+  p.phase += dt * (3 + sp * 13);
+  if (state !== 'fly') { cat.position.set(p.x, p.y, p.z); cat.rotation.set(-p.pitch, p.dir, 0, 'YXZ'); }
+  cat.visible = !(p.hurt > 0 && Math.sin(now * 32) > .35);
+  legs.forEach((l, i) => l.rotation.x = Math.sin(p.phase + (i > 1 ? Math.PI : 0)) * .75 * sp);
+  if (air) legs.forEach(l => l.rotation.x = l.name[6] === 'F' ? -.9 : .9);
+  body.position.y = rest + Math.abs(Math.sin(p.phase)) * .07 * sp;
+  ring.visible = p.swim > .05; ring.scale.setScalar(Math.max(.01, Math.min(1, p.swim * 1.8)));
+  if (p.swim > .3 && !air) { // piesek w wykonaniu kota
+    legs.forEach((l, i) => l.rotation.x = Math.sin(now * (5 + sp * 9) + (i > 1 ? Math.PI : 0)) * .7);
+    body.position.y += (Math.sin(now * 2.4) * .05 + .02) * p.swim;
+  }
+  if (skiing) { // na nartach: łapki w miejscu, kot kładzie się w skręt
+    legs.forEach(l => l.rotation.x = l.name[6] === 'F' ? .12 : -.12);
+    body.position.y = rest - .05 + Math.sin(now * 13) * .012;
+  }
+  body.rotation.x = skiing ? .1 : air ? -p.vy * .045 : -.1 * p.swim;
+  if (p.flip > 0) { p.flip = Math.max(0, p.flip - dt / p.flipTime); const t = 1 - p.flip; body.rotation.x = -Math.PI * 2 * t * t * (3 - 2 * t); } // salto co trzeci skok
+  body.rotation.z = Math.sin(p.phase) * .04 * sp * (1 - p.swim) + Math.sin(now * 1.7) * .05 * p.swim + (skiing ? p.vx * .045 : 0);
+  const breathe = Math.sin(now * 2.6) * .012 * (1 - sp);
+  body.scale.set(1 + p.squash * .14, 1 + breathe - p.squash * .2, 1 + p.squash * .1);
+  head.rotation.x = -Math.sin(p.phase * 2) * .05 * sp;
+  head.rotation.z = Math.sin(now * 1.3) * .07 * (1 - sp);
+  tail.forEach((t, i) => { t.rotation.z = Math.sin(now * 3.2 - i * .55) * (.1 + .07 * sp); t.rotation.x = -.05 + Math.sin(now * 2 - i * .4) * .05; });
+
+  // truskawki
+  for (let i = berries.length - 1; i >= 0; i--) {
+    const b = berries[i]; b.age += dt;
+    b.o.position.y = b.h + Math.sin(now * 2.6 + b.t) * .09; b.o.rotation.y = now * 1.4 + b.t;
+    const k = Math.min(1, b.age * 3); b.o.scale.setScalar(1.4 * k * (1 + .35 * Math.sin(k * Math.PI)));
+    if (state === 'play' && Math.hypot(b.x - p.x, b.z - p.z) > 85) { scene.remove(b.o); berries.splice(i, 1); addBerry(); continue; }
+    glow(b, state === 'play', .04, now);
+  }
+  for (let i = treats.length - 1; i >= 0; i--) {
+    const b = treats[i]; b.o.position.y = b.h + Math.sin(now * 2.6 + b.t) * .05; b.o.rotation.y = now * 1.4;
+    glow(b, state === 'home', b.h + .02, now);
+  }
+  for (let i = loose.length - 1; i >= 0; i--) { // zerwane truskawki lecą łukiem do koszyka
+    const b = loose[i]; b.t += dt / .38;
+    const t = Math.min(1, b.t);
+    b.o.position.set(b.x + (p.x - b.x) * t, b.y + (p.y + 1.2 - b.y) * t + Math.sin(t * Math.PI) * 1.3, b.z + (p.z - b.z) * t);
+    b.o.rotation.x += dt * 9; b.o.scale.setScalar(1.4 - .8 * t);
+    if (t === 1) { scene.remove(b.o); loose.splice(i, 1); }
+  }
+  pillow.position.y = .62 + Math.max(0, -bed.v) * .05 - bed.d * .15; pillow.rotation.z = bed.d * .5;
+  flame.scale.set(1, 1 + Math.sin(now * 11) * .1 + Math.sin(now * 17) * .07, 1);
+  // jeże
+  for (const h of hogs) {
+    if (!h.o.visible) continue;
+    h.turn -= dt; h.phase += dt * 11;
+    if (h.turn < 0) { h.turn = rnd(1.5, 4); h.want = h.dir + rnd(-1.4, 1.4); }
+    h.dir = angle(h.dir, h.want, 3, dt);
+    h.x += Math.sin(h.dir) * hogSpeed(level) * dt; h.z += Math.cos(h.dir) * hogSpeed(level) * dt;
+    if (Math.hypot(h.x - p.x, h.z - p.z) > 75 && state === 'play') h.home(pickIsle()); // jeże idą za kotem na dalsze wyspy
+    if (push(h, .5, h.isle)) { h.want = Math.atan2(h.isle.x - h.x, h.isle.z - h.z) + rnd(-1, 1); h.turn = 2; }
+    h.o.position.set(h.x, Math.abs(Math.sin(h.phase)) * .04, h.z); h.o.rotation.y = h.dir; h.o.rotation.z = Math.sin(h.phase) * .05;
+    h.legs.forEach((l, i) => l.rotation.x = Math.sin(h.phase + (i % 3 ? Math.PI : 0)) * .6);
+    const dx = p.x - h.x, dz = p.z - h.z, d = Math.hypot(dx, dz) || .001;
+    if (state === 'play' && !p.hurt && d < .9 && p.y < .55) {
+      const lost = Math.min(score, HOG_LOSS); score -= lost; combo = 0; p.hurt = 1.4; p.vy = 4;
+      p.vx = dx / d * 13; p.vz = dz / d * 13; sfx.hurt(); showHud(); save();
+      burst(p.x, .9, p.z, ['#e3223a'], lost * 3, 4); fly(lost ? '−' + lost : 'Au!', p.x, 1.9, p.z, 'bad');
+    }
+  }
+  for (let i = bits.length - 1; i >= 0; i--) {
+    const b = bits[i]; b.life -= dt; b.v.y -= 11 * dt; b.m.position.addScaledVector(b.v, dt);
+    b.m.scale.setScalar(Math.max(.01, b.life / .7));
+    if (b.life <= 0) { scene.remove(b.m); bits.splice(i, 1); }
+  }
+  for (let i = waves.length - 1; i >= 0; i--) {
+    const w = waves[i]; w.t += dt / 1.3;
+    w.m.scale.setScalar(.5 + w.size * w.t); w.m.material.opacity = Math.max(0, .75 * (1 - w.t));
+    if (w.t >= 1) { scene.remove(w.m); w.m.material.dispose(); waves.splice(i, 1); }
+  }
+  clouds.forEach((c, i) => { c.position.x += dt * (.25 + i % 3 * .1);
+    for (const a of ['x', 'z']) { // chmury krążą zawsze wokół kota
+      if (c.position[a] - p[a] > 70) c.position[a] -= 140; else if (c.position[a] - p[a] < -70) c.position[a] += 140;
+    }
+  });
+}
+
+// ---------- kamera ----------
+const look = new THREE.Vector3(0, 1, 1), eye = new THREE.Vector3(1.4, 1.7, 7);
+camera.position.copy(eye);
+const snapCamera = () => moveCamera(99);
+function moveCamera(dt) {
+  if (state === 'door') return;
+  const tall = Math.max(1, 1.15 / camera.aspect);
+  if (state === 'play') {
+    eye.set(p.x, 8.2 * Math.min(tall, 1.5), p.z + 9.8 * Math.min(tall, 1.5)); tmp.set(p.x, .5, p.z - 1);
+  } else if (state === 'swim') {
+    const f = Math.min(tall, 1.5) * (place.zoom || 1), g = p.floor; // wysokość gruntu, nie skoku, żeby obraz nie podskakiwał
+    if (place.ski) { eye.set(p.x * .8 + BEACH * .2, g + 4.4 * f, p.z + 8 * f); tmp.set(p.x * .9 + BEACH * .1, g - .6, p.z - 6); }
+    else { eye.set(p.x, g + 5.9 * f, p.z + 8.6 * f); tmp.set(p.x, g + .5, p.z - 1); }
+    eye.y = Math.max(eye.y, place.ground(eye.x - BEACH, eye.z) + 1.4);
+  } else if (state === 'home') {
+    const f = Math.min(tall, 1.45), k = camera.aspect < 1.2 ? .85 : .35, x = p.x - ROOM_X;
+    eye.set(ROOM_X + x * k, 5.2 * f, 9.6 * f + p.z * .2); tmp.set(ROOM_X + x * k, .9, p.z * .2 - .6);
+  } else if (state === 'fly') {
+    eye.set(p.x + 3, p.y + 3.2, p.z + 8.5 * Math.min(tall, 1.7)); tmp.set(p.x + .3, p.y + 1.3, p.z);
+  } else if (state === 'beach') {
+    const f = Math.min(tall, 1.75);
+    eye.set(p.x + .8 * f, p.y + 1.6, p.z + 6.2 * f); tmp.set(p.x, p.y + (innerHeight > 480 ? .55 : .9), p.z);
+  } else {
+    const f = Math.min(tall, 1.7);
+    eye.set(p.x + 1.5 * f, 1.75, p.z + 4.6 * f); tmp.set(p.x, .72, p.z);
+  }
+  const picking = !$('trips').hidden && (state === 'menu' || state === 'end');
+  if (picking) tmp.y -= camera.aspect < 1 ? .85 : .4; // kot wyżej, nad pocztówkami
+  if (innerHeight <= 480 && !picking && (state === 'menu' || state === 'end' || state === 'beach')) { eye.x -= 1.5; tmp.x -= 1.5; } // menu po lewej, kot po prawej
+  const k = state === 'swim' && place.ski ? 9 : roaming() ? 5 : state === 'fly' ? 7 : 2.6;
+  for (const a of ['x', 'y', 'z']) { camera.position[a] = damp(camera.position[a], eye[a], k, dt); look[a] = damp(look[a], tmp[a], k, dt); }
+  camera.lookAt(look);
+  const gy = state === 'swim' || state === 'beach' ? p.floor : 0;
+  sun.target.position.set(p.x, gy, p.z - 3); sun.position.set(p.x + 9, gy + 20, p.z + 7);
+}
+
+{ // obrazek na guzik skoku: ten sam model kota sfotografowany w locie
+  const studio = new THREE.Scene(), lens = new THREE.OrthographicCamera(-1.12, 1.12, 1.12, -1.12, .1, 20), lamp = new THREE.DirectionalLight('#fff0d2', 2.4);
+  lamp.position.set(2, 5, 6); studio.add(lamp, new THREE.HemisphereLight('#ffffff', '#e8cfa8', 2.4), cat);
+  cat.position.set(0, 0, 0); cat.rotation.set(0, 1.05, 0); body.rotation.x = -.3;
+  legs.forEach(l => l.rotation.x = l.name[6] === 'F' ? -1 : .95);
+  lens.position.set(0, 1.5, 8); lens.lookAt(0, .82, 0);
+  renderer.setPixelRatio(1); renderer.setSize(300, 300, false); renderer.render(studio, lens);
+  $('jump').firstElementChild.src = renderer.domElement.toDataURL();
+  scene.add(cat); renderer.setPixelRatio(ratio); resize();
+}
+let last = performance.now(), slow = 0;
+renderer.setAnimationLoop(t => {
+  const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t;
+  // na słabszym telefonie zmniejsz rozdzielczość, gdy klatki się wloką
+  slow = dt > .026 ? slow + 1 : Math.max(0, slow - 1);
+  if (slow > 50 && ratio > .9) { slow = 0; ratio = Math.max(.9, ratio * .8); renderer.setPixelRatio(ratio); resize(); }
+  update(dt, t / 1000); moveCamera(dt); renderer.render(scene, camera);
+});
+$('go').disabled = false; $('go').textContent = 'Graj';
+</script>
+</body>
+</html>

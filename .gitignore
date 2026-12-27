@@ -1,0 +1,6 @@
+.DS_Store
+.firebase/
+__pycache__/
+*.blend1
+*.log
+node_modules/
